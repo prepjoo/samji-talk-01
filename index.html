@@ -92,7 +92,7 @@ function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 
 /* ---------- 길과 메뉴 ---------- */
 function menu(on){ if(on===null)on='path'; MENU.style.display='flex';
-  MENU.innerHTML=[['path','홈'],['cards','카드'],['box','내 생각 상자'],['about','삼톡이란'],['guardian','보호자']].map(([h,t])=>`<a href="#${h}" class="${on==h?'on':''}">${t}</a>`).join('');}
+  MENU.innerHTML=[['path','홈'],['cards','카드'],['box','내 생각 상자'],['about','삼지토크란'],['guardian','보호자']].map(([h,t])=>`<a href="#${h}" class="${on==h?'on':''}">${t}</a>`).join('');}
 function nextLevel(){for(let n=1;n<=12;n++)if(!S.done[n])return n;return 'F';}
 function home(){ menu('path');
   if(!S.intro){ let k=0;const scr=[
@@ -250,7 +250,7 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
 function cardsView(){menu('cards');$.innerHTML=`<h1>카드</h1><p class="small">카드 덱과 같은 문장이에요. 카드의 QR로 들어오면 그 레벨로 바로 가요.</p>`+D.decks.map(dk=>`<div class="box"><b>${dk.name}</b> <span class="small">레벨 ${dk.levels} · ${dk.cards.length}장</span></div>`).join('')+
   `<h2>다른 이야기로 한 번 더</h2><p class="small">삼각형 이야기로 레벨 1~5를 다시 해요. 토크코드 덱의 삼각형 세트와 같은 문장이에요.</p><div class="path">${[1,2,3,4,5].map(n=>`<a class="lv" href="#tri${n}" style="text-decoration:none"><span class="num">${n}</span><span><b>삼각형 · ${lvl(n).code}</b><br><span class="small">${esc(lvl(n).new)}</span></span></a>`).join('')}</div>`;}
 function boxView(){menu('box');$.innerHTML=`<h1>내 생각 상자</h1>`+(S.box.length?S.box.map((c,k)=>`<div class="box"><span class="pill">${c.kind}</span> <span class="small">${new Date(c.at).toLocaleDateString('ko-KR')}</span>${c.fields.map((f,j)=>c.values[j]&&c.values[j].trim()?`<p style="margin:6px 0 0"><b>${esc(f)}</b><br>${esc(c.values[j])}</p>`:'').join('')}</div>`).join(''):'<p>아직 카드가 없어요. 레벨 10에서 경험카드와 나의 개념 카드를 쓰면 여기에 모여요.</p>')+`<a class="btn ghost" style="text-align:center;text-decoration:none" href="#l10">카드 쓰러 가기</a>`;}
-function aboutView(){menu('about');const a=D.about;$.innerHTML=`<h1>삼톡이란</h1><h2>왜 지금 필요할까요</h2>${md(a.need)}<h2>어디에서 왔을까요</h2>${md(a.origin)}<h2>삼지작법은 무엇일까요</h2>${md(a.what)}<h2>어디에 쓸까요</h2>${md(a.use)}<div class="hint">${esc(D.keyLine)}</div>`;}
+function aboutView(){menu('about');const a=D.about;$.innerHTML=`<h1>삼지토크란</h1><h2>왜 지금 필요할까요</h2>${md(a.need)}<h2>어디에서 왔을까요</h2>${md(a.origin)}<h2>삼지작법은 무엇일까요</h2>${md(a.what)}<h2>어디에 쓸까요</h2>${md(a.use)}<div class="hint">${esc(D.keyLine)}</div>`;}
 function guardianView(){menu('guardian');const done=Object.keys(S.done).length;
   $.innerHTML=`<h1>보호자</h1><div class="box"><p>마친 레벨 ${done}개 · 상자의 카드 ${S.box.length}장 · 3이 빈 개념 카드 ${S.box.filter(c=>c.kind=='나의 개념 카드'&&!c.values[3].trim()).length}장</p><p class="small">이 시범판의 기록은 이 기기의 브라우저에만 남고, 브라우저가 지울 수 있어요. 서버 보관, 녹음, AI 꼬리질문은 아직 없어요.</p></div>
   <div class="box"><b>기록 옮겨 두기</b><p class="small">아래 글을 복사해 보호자의 메모에 붙여 두세요.</p><textarea id="ex" readonly></textarea><button class="btn ghost" id="cp">복사하기</button><p class="small" id="cpm"></p></div>
