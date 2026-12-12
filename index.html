@@ -162,7 +162,7 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
       window.addEventListener('hashchange',()=>{try{pl&&pl.pause();speechSynthesis.cancel();}catch(e){}},{once:true});}
     else if(st=='tread'){shell(`<h2>삼각형 이야기</h2>${md(set.reading.join('\n\n'))}<blockquote><b>${esc(set.question)}</b></blockquote><p class="small">책에 없는 새 이야기예요.</p>`);}
     else if(st=='ask'){let warned=false;
-      shell(`<div class="say"><img src="samjang.png" alt=""><div><b>삼장법사의 질문</b></div></div>`+L.book.ask.map((q,k)=>`<div class="box"><p><b>질문 ${'가나다라마바'[k]}.</b> ${inl(q)}</p><textarea data-k="q${k}" placeholder="여기에 한 줄로 적어요">${esc(A('q'+k))}</textarea></div>`).join('')+`<div class="hint" id="askw" style="display:none">아직 적은 답이 없어요. 한 줄만 적어도 '말하기'에서 내 답으로 말할 수 있어요.<br>글로 적기 힘들면 소리 내어 답한 뒤, 아래 단추를 한 번 더 눌러요.</div>`,'다 적었어요',()=>{
+      shell(`<div class="say"><img src="samjang.png" alt=""><div><b>삼장법사의 질문</b></div></div>`+L.book.ask.map((q,k)=>`<div class="box"><p><b>${['첫째','둘째','셋째','넷째','다섯째','여섯째'][k]} 질문.</b> ${inl(q)}</p><textarea data-k="q${k}" placeholder="여기에 한 줄로 적어요">${esc(A('q'+k))}</textarea></div>`).join('')+`<div class="hint" id="askw" style="display:none">아직 적은 답이 없어요. 한 줄만 적어도 '말하기'에서 내 답으로 말할 수 있어요.<br>글로 적기 힘들면 소리 내어 답한 뒤, 아래 단추를 한 번 더 눌러요.</div>`,'다 적었어요',()=>{
         const any=L.book.ask.some((q,k)=>A('q'+k).trim());if(any||warned)return true;warned=true;document.getElementById('askw').style.display='block';document.getElementById('nx').textContent='소리 내어 답했어요';return false;});
       $.querySelectorAll('textarea').forEach(t=>t.oninput=()=>setA(t.dataset.k,t.value));}
     else if(st=='half'){const rest=steps.slice(i+1).filter(x=>x!='close').map(x=>STEPN[x]);
