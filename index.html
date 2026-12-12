@@ -51,6 +51,12 @@ label.ck{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
 .pc.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.25);margin:0}
 .ext{font-size:17px;margin:2px 0 8px;color:var(--navy)}.exn{display:inline-block;background:var(--navy);color:var(--bg);border-radius:8px;padding:1px 9px;font-size:13px;margin-right:4px;vertical-align:2px}.exask{background:var(--soft);border-radius:10px;padding:8px 10px;font-weight:600}
 .draw{position:relative;display:block;width:100%;background:#fff;border-radius:10px}.draw svg{display:block;width:100%!important;max-width:100%!important;height:auto}.draw canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.n.sm{width:20px;height:20px;font-size:12px;display:inline-flex;vertical-align:-4px;margin:0 1px}.cd{white-space:nowrap}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.steps span{font-size:11px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--sub)}.steps .on{background:var(--navy);color:var(--bg);font-weight:700}.steps .dn{text-decoration:line-through;opacity:.6}
+.guide{background:var(--card);border:1.5px dashed var(--acc);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14.5px}
+.opt{text-align:left}.slot.bad{border-style:dotted;border-width:2.5px}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.stamps span{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--sub);font-weight:700}.stamps .on{background:var(--acc);border-style:solid;border-color:var(--acc);color:#3a2a08}
+ul{padding-left:18px}
 </style>
 </head>
 <body>
@@ -66,7 +72,8 @@ try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t));}cat
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const FACE={삼장법사:'samjang',저팔계:'palgye',손오공:'ogong',사오정:'ojeong'};
-const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/&lt;br&gt;/g,'<br>');
+const codeChips=c=>'<span class="cd">'+c.split('-').map(x=>`<span class="n n${x} sm">${x}</span>`).join('')+'</span>';
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/&lt;br&gt;/g,'<br>').replace(/(^|[^\d\-])([123](?:-[123])+)(?![\d\-])/g,(m,p,c,off,str)=>/그림\s*$/.test(str.slice(0,off+p.length))?m:p+codeChips(c));
 function md(t){ if(!t)return''; const L=t.split('\n');let o='',i=0;
   while(i<L.length){let l=L[i];
     if(!l.trim()||l.trim()=='&nbsp;'||l.trim()=='---'){i++;continue;}
@@ -84,8 +91,9 @@ function md(t){ if(!t)return''; const L=t.split('\n');let o='',i=0;
     let who=null;for(const k in FACE){if(l.includes(k)&&l.includes('"')){who=k;break;}}
     o+=who&&l.includes('"')?`<div class="say"><img src="${FACE[who]}.png" alt="${who}"><div>${inl(l)}</div></div>`:'<p>'+inl(l)+'</p>';i++;}
   return o;}
+const numChip=h=>h.replace(/(^|[^\d\-])([123])(?![\d\-개번곳칸장쪽부째])/g,(m,p,c)=>p+`<span class="n n${c} sm">${c}</span>`);
 const chip=n=>`<span class="n n${n}">${n}</span>`;
-function strip(L){ if(!L.code)return''; const ns=L.code.split('-');return '<div class="strip">'+ns.map((n,i)=>chip(n)+(L.cells?`<span class="cell">${L.cells[i].slice(2)}</span>`:'')).join('')+'</div>';}
+function strip(L){ if(!L.code)return''; const ns=L.code.split('-');return '<div class="strip">'+ns.map((x,i)=>chip(x)+`<span class="cell">${L.cells?L.cells[i].slice(2):D.codes[x-1].name}</span>`).join('')+'</div>';}
 const lvl=k=>D.levels.find(x=>String(x.l)==String(k));
 const SETS={};D.sets.forEach(s=>SETS[s.id]=s);
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*>|#\[\]]/g,' '));u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
@@ -101,7 +109,7 @@ function home(){ menu('path');
     const draw=()=>{menu(null);$.innerHTML=`<p class="pill">${D.meta.tagline}</p><h1>${D.meta.bookTitle}</h1>`+scr[k]()+`<button class="btn" id="nx">${k<1?'다음':'레벨 1 시작하기'}</button><p class="small">앱은 보호자와 함께 시작해요.</p>`;
       document.getElementById('nx').onclick=()=>{if(++k<scr.length)draw();else{S.intro=true;save();location.hash='l1';}};};draw();return;}
   const nx=nextLevel();
-  $.innerHTML=`<p class="pill">${D.meta.tagline}</p><h1>${D.meta.bookTitle}</h1><a class="btn" style="text-align:center;text-decoration:none" href="#${nx=='F'?'plan':'l'+nx}">이어서 하기 · ${nx=='F'?'마지막 도전':'레벨 '+nx}</a>`+pathHTML();}
+  $.innerHTML=`<p class="pill">${D.meta.tagline}</p><h1>${D.meta.bookTitle}</h1><a class="btn" style="text-align:center;text-decoration:none" href="#${nx=='F'?'plan':'l'+nx}">이어서 하기 · ${nx=='F'?'마지막 도전':'레벨 '+nx}</a><p class="small">'이어서 하기'를 누르면 하던 곳부터 시작해요. 아래에서 레벨을 직접 골라도 돼요.</p><div class="box"><b>나의 도장판</b><div class="stamps">${[1,2,3,4,5,6,7,8,9,10,11,12].map(k=>`<span class="${S.done[k]?'on':''}">${k}</span>`).join('')}</div><p class="small" style="margin:6px 0 0">도장 ${Object.keys(S.done).filter(k=>k!='F').length}개 · 소리 내어 말한 횟수 ${Object.values(S.talk||{}).reduce((a,b)=>a+b,0)}번</p></div>`+pathHTML();}
 function pathHTML(){ const parts=[['1부 1·2·3으로 말 세우기',1,5],['2부 세 가지 말 배우기',6,8],['3부 실전에서 골라 쓰기',9,12]];let o='';
   parts.forEach(([t,a,b])=>{o+=`<h2>${t}</h2><div class="path">`;for(let n=a;n<=b;n++){const L=lvl(n);const al=L.alias?(S.done[n]?` · 별칭 ${L.alias}`:' · 이름을 받는 장'):'';
     o+=`<a class="lv ${S.done[n]?'done':''}" href="#l${n}" style="text-decoration:none"><span class="num">${S.done[n]?'✓':n}</span><span><b>${esc(L.title)}</b><br><span class="small">${esc(L.subtitle)}${al}</span></span></a>`;}o+='</div>';});
@@ -122,7 +130,19 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
   if(!isF)steps.push('speak'); if(!setId&&L.book.challenge)steps.push('chal'); steps.push('close');
   let i=Math.min(S.step[pk]||0,steps.length-1); if(from)i=0; let skipTo=null;
   const go=d=>{i+=d;if(skipTo){i=steps.indexOf(skipTo);skipTo=null;}S.step[pk]=i;save();draw();window.scrollTo(0,0);};
-  function shell(body,btn,ok){ $.innerHTML=`<div class="top"><button class="back" id="bk">‹ 홈</button>${strip(L)}<span class="dots">${i+1} / ${steps.length}</span></div><p class="small">${isF?'마지막 도전':'레벨 '+n}${setId?' · 삼각형 이야기':''} · ${esc(L.title)}</p>`+body+(btn===null?'':`<button class="btn" id="nx">${btn||'다음'}</button>`)+(i>0?'<button class="btn ghost" id="pv">이전</button>':'');
+  const STEPN={gate:'보호자',arrive:'시작',recap:'되짚기',read:'읽기',tread:'읽기',ask:'질문',half:'쉬는 곳',place:'놓기',ex:'문제',cards10:'카드 쓰기',ai:'균형체크',follow:'꼬리질문',planform:'계획서',speak:'말하기',chal:'도전',close:'도장'};
+  const GUIDE={recap:'앞 레벨에서 배운 것을 한 문제로 떠올려요. 보기를 누르면 맞았는지 바로 알려 줘요.',
+    read:"먼저 이야기를 읽어요. 소리로 듣고 싶으면 '듣기'를 눌러요. 다 읽었으면 맨 아래 '다음'을 눌러요.",
+    tread:"새 이야기를 읽어요. 다 읽었으면 맨 아래 '다음'을 눌러요.",
+    ask:"삼장법사가 물어요. 정답은 하나가 아니에요. 한 줄이라도 적어 두면, 뒤의 '말하기'에서 내가 쓴 답이 다시 나와요. 그 답이 내가 말할 재료가 돼요.",
+    ex:'배운 것을 문제로 확인해요. 보기를 누르면 맞았는지 바로 알려 줘요. 틀려도 다시 누르면 돼요.',
+    chal:'직접 그리고 세어서 푸는 문제예요. 종이와 연필을 준비해요. 어려우면 건너뛰어도 괜찮아요.',
+    cards10:'내가 직접 해 본 일과 내가 세운 생각을 카드에 적어요. 다 적고 "내 생각 상자에 넣기"를 누르면 모아 둘 수 있어요.',
+    ai:'내 말에 빈 곳이 없는지 살피는 법을 배우고, AI의 답도 같은 방법으로 살펴봐요. 보호자와 함께 해요.',
+    follow:'발표 뒤에 나오는 질문 다섯 가지예요. 질문마다 무엇을 묻는지 골라 보고, 받아 내는 말을 소리 내어 해 봐요.',
+    planform:'내가 궁금한 것으로 탐구 계획을 세워요. 칸마다 한두 줄이면 충분해요.'};
+  function shell(body,btn,ok){ const st0=steps[i];
+    $.innerHTML=`<div class="top"><button class="back" id="bk">‹ 홈</button>${strip(L)}</div><p class="small">${isF?'마지막 도전':'레벨 '+n}${setId?' · 삼각형 이야기':''} · ${esc(L.title)}</p><div class="steps">${steps.filter(x=>x!='gate'&&x!='arrive').map(x=>`<span class="${x==st0?'on':(steps.indexOf(x)<i?'dn':'')}">${STEPN[x]}</span>`).join('')}</div>${GUIDE[st0]?`<div class="guide">${GUIDE[st0]}</div>`:''}`+body+(btn===null?'':`<button class="btn" id="nx">${btn||'다음'}</button>`)+(i>0?'<button class="btn ghost" id="pv">이전</button>':'');
     document.getElementById('bk').onclick=()=>{location.hash='path';};
     const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{if(!ok||ok())go(1);};
     const pv=document.getElementById('pv');if(pv)pv.onclick=()=>go(-1);}
@@ -132,16 +152,23 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
     else if(st=='arrive'){const b=from=='book';shell(`<h1>${b?`책 ${n}장, 어디까지 했어요?`:'카드로 놓아 봤어요?'}</h1><button class="btn" id="a1">${b?'해 보기까지 했어요':'놓아 봤어요'}</button><button class="btn ghost" id="a2">아직이에요</button>`,null);
       document.getElementById('a1').onclick=()=>{skipTo=b?'speak':(steps.includes('place')?'place':'speak');go(0);};document.getElementById('a2').onclick=()=>go(1);}
     else if(st=='recap'){const ex=(D.exercises[n-1]||[]).find(e=>e.kind=='choose');if(!ex){go(1);return;}const it=ex.items[(n*7)%ex.items.length];
-      shell(`<h2>되짚기</h2><p class="small">앞 레벨에서 한 문제예요.</p>${ex.ask?`<p>${inl(ex.ask)}</p>`:''}`+quizHTML([it],ex.opts,'rc'));bindQuiz([it],ex.opts,'rc');}
-    else if(st=='read'){shell(`<h2>${isF?'장면':'장면'}</h2>${md(L.book.scene)}<h2>읽기</h2><button class="btn ghost" id="tts" style="margin-top:0">읽어 주기</button>${md(L.book.read)}`);
-      const au=(window.AUDIO||{})[n];let pl=null;const tb=document.getElementById('tts');if(au)tb.textContent='읽어 주기 (녹음)';
-      tb.onclick=()=>{if(!au){speak(L.book.read);return;}try{if(!pl){pl=new Audio(au);pl.onended=()=>tb.textContent='읽어 주기 (녹음)';}if(pl.paused){pl.play().catch(()=>{});tb.textContent='멈추기';}else{pl.pause();tb.textContent='이어서 듣기';}}catch(e){}};window.addEventListener('hashchange',()=>{try{pl&&pl.pause();}catch(e){}},{once:true});}
+      shell(`<h2>되짚기</h2>${ex.ask?`<p class="exask">${numChip(inl(ex.ask))}</p>`:''}`+quizHTML([it],ex.opts,'rc'));bindQuiz([it],ex.opts,'rc');}
+    else if(st=='read'){const au=(window.AUDIO||{})[n];
+      shell(`<h2>장면</h2>${md(L.book.scene)}<h2>읽기 <button class="opt" id="tts" style="margin-left:6px;font-size:14px">▶ 듣기</button></h2>${au?'':'<p class="small">이 레벨은 녹음이 아직 없어서 기기의 목소리로 들려줘요.</p>'}${md(L.book.read)}`);
+      let pl=null,sp=false;const tb=document.getElementById('tts');
+      tb.onclick=()=>{try{if(!au){if(sp){speechSynthesis.cancel();sp=false;tb.textContent='▶ 듣기';}else{speak(L.book.read);sp=true;tb.textContent='■ 멈춤';}return;}
+        if(!pl){pl=new Audio(au);pl.onended=()=>tb.textContent='▶ 듣기';}if(pl.paused){pl.play().catch(()=>{});tb.textContent='■ 멈춤';}else{pl.pause();tb.textContent='▶ 이어서 듣기';}}catch(e){}};
+      window.addEventListener('hashchange',()=>{try{pl&&pl.pause();speechSynthesis.cancel();}catch(e){}},{once:true});}
     else if(st=='tread'){shell(`<h2>삼각형 이야기</h2>${md(set.reading.join('\n\n'))}<blockquote><b>${esc(set.question)}</b></blockquote><p class="small">책에 없는 새 이야기예요.</p>`);}
-    else if(st=='ask'){shell(`<div class="say"><img src="samjang.png" alt=""><div><b>삼장법사의 질문</b><br><span class="small">정답은 하나가 아니에요. 말로 답해도 되고, 적어도 돼요.</span></div></div>`+L.book.ask.map((q,k)=>`<div class="box"><p><b>질문 ${k+1}.</b> ${inl(q)}</p><textarea data-k="q${k}" placeholder="말로만 해도 돼요">${esc(A('q'+k))}</textarea></div>`).join(''));
+    else if(st=='ask'){let warned=false;
+      shell(`<div class="say"><img src="samjang.png" alt=""><div><b>삼장법사의 질문</b></div></div>`+L.book.ask.map((q,k)=>`<div class="box"><p><b>질문 ${k+1}.</b> ${inl(q)}</p><textarea data-k="q${k}" placeholder="여기에 한 줄로 적어요">${esc(A('q'+k))}</textarea></div>`).join('')+`<div class="hint" id="askw" style="display:none">아직 적은 답이 없어요. 한 줄만 적어도 '말하기'에서 내 답으로 말할 수 있어요.<br>글로 적기 힘들면 소리 내어 답한 뒤, 아래 단추를 한 번 더 눌러요.</div>`,'다 적었어요',()=>{
+        const any=L.book.ask.some((q,k)=>A('q'+k).trim());if(any||warned)return true;warned=true;document.getElementById('askw').style.display='block';document.getElementById('nx').textContent='소리 내어 답했어요';return false;});
       $.querySelectorAll('textarea').forEach(t=>t.oninput=()=>setA(t.dataset.k,t.value));}
-    else if(st=='half'){shell(`<div class="stamp">🌿</div><h1>절반을 했어요</h1><p>오늘은 여기까지 해도 돼요. 이어서 하면 문장을 놓고 내 말로 말해요.</p>`,'이어서 하기');}
+    else if(st=='half'){const rest=steps.slice(i+1).filter(x=>x!='close').map(x=>STEPN[x]);
+      shell(`<div class="stamp">🌿</div><h1>여기까지가 절반이에요</h1><div class="box"><p><b>지금까지 한 일</b><br>이야기를 읽고, 삼장법사의 질문에 답했어요.</p><p><b>남은 일</b><br>${rest.join(' → ')}</p></div><p>바로 이어서 해도 되고, 오늘은 여기서 쉬어도 돼요. 쉬었다가 다시 오면 홈의 <b>'이어서 하기'</b>가 바로 이 다음부터 열어 줘요.</p><button class="btn ghost" id="rest">오늘은 여기까지 할래요</button>`,'이어서 할래요');
+      document.getElementById('rest').onclick=()=>{S.step[pk]=i+1;save();location.hash='path';};}
     else if(st=='place')placeStep();
-    else if(st=='ex'){const E=D.exercises[n];let o='';E.forEach((e,k)=>{const tm=e.title.match(/^(해 보기 \d+)\.\s*(.*)$/);o+=`<div class="box"><h4 class="ext"><span class="exn">${tm?tm[1]:'해 보기'}</span> ${esc(tm?tm[2]:e.title)}</h4>${e.ask?`<p class="exask">${inl(e.ask)}</p>`:''}`;
+    else if(st=='ex'){const E=D.exercises[n];let o='';E.forEach((e,k)=>{const tm=e.title.match(/^(해 보기 \d+)\.\s*(.*)$/);o+=`<div class="box"><h4 class="ext"><span class="exn">${tm?tm[1]:'해 보기'}</span> ${numChip(esc(tm?tm[2]:e.title))}</h4>${e.ask?`<p class="exask">${numChip(inl(e.ask))}</p>`:''}`;
         if(e.kind=='choose')o+=quizHTML(e.items,e.opts,'e'+k);else o+=(F[e.fig]?`<figure>${F[e.fig]}</figure>`:'')+e.rows.map((r,j)=>`<p>${r} <input type="text" inputmode="numeric" style="width:70px" data-c="${k}-${j}"> <span id="cm${k}-${j}"></span></p>`).join('');o+='</div>';});
       shell(o);E.forEach((e,k)=>{if(e.kind=='choose')bindQuiz(e.items,e.opts,'e'+k);else $.querySelectorAll(`[data-c^="${k}-"]`).forEach(inp=>inp.oninput=()=>{const j=+inp.dataset.c.split('-')[1];document.getElementById('cm'+inp.dataset.c).textContent=inp.value==''?'':(+inp.value==e.ans[j]?'✓ 맞아요':'다시 세어 볼까요?');});});}
     else if(st=='cards10')formStep();
@@ -163,17 +190,17 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
   function placeStep(){ let slots=[],pool=[],person=null,answer=null;
     const cards=Object.entries(set.cards).map(([k,c])=>Object.assign({key:k},c));
     const traps=Object.entries(set.traps||{}).map(([k,c])=>Object.assign({key:k,trap:true},c));
-    if(n<=5){slots=set.layouts[n].map(k=>({no:set.cards[k].no}));pool=cards.concat(traps);answer=set.layouts[n].map(k=>cards.find(c=>c.key==k));}
-    else if(n==9){const pi=(S.place[pk+'p']=((S.place[pk+'p']||0)%3));person=set.people[pi];slots=D.codeCells[person.code].map((c,j)=>({no:+person.code.split('-')[j],cell:c,code:person.code}));pool=cards;}
+    if(n<=5){slots=set.layouts[n].map(k=>({no:set.cards[k].no}));answer=set.layouts[n].map(k=>cards.find(c=>c.key==k));const tn=n<=2?2:(n==3?3:4);pool=answer.concat(traps.slice(0,tn));}
+    else if(n==9){const pi=(S.place[pk+'p']=((S.place[pk+'p']||0)%3));person=set.people[pi];slots=D.codeCells[person.code].map((c,j)=>({no:+person.code.split('-')[j],cell:c,code:person.code}));const oc={};pool=cards.filter(c=>{if(c.code==person.code)return true;oc[c.code]=(oc[c.code]||0)+1;return oc[c.code]<=2;});}
     else{const code=L.code||set.code||'1-2-3-1';slots=D.codeCells[code].map((c,j)=>({no:+code.split('-')[j],cell:c}));pool=cards.concat(traps);}
     if(!answer)answer=slots.map(s=>cards.find(c=>c.cell==s.cell&&(!s.code||c.code==s.code)));
     pool=pool.map((c,j)=>[c,(j*7+n*3)%pool.length]).sort((a,b)=>a[1]-b[1]||a[0].key.localeCompare(b[0].key)).map(x=>x[0]);
     let put=new Array(slots.length).fill(null),miss=0,msg='',marks=[],sel=0,hint=false;
-    const lab=s=>s.cell||D.codes[s.no-1].name; const qOf=s=>s.cell?D.cellQ[s.cell]:D.codes[s.no-1].q;
+    const lab=s=>s.cell||D.codes[s.no-1].name; const ORD=['첫째','둘째','셋째','넷째'];const slab=j=>{const nm=lab(slots[j]);const same=slots.map((s,k)=>lab(s)==nm?k:-1).filter(k=>k>=0);return same.length>1?ORD[same.indexOf(j)]+' '+nm:nm;}; const qOf=s=>s.cell?D.cellQ[s.cell]:D.codes[s.no-1].q;
     const ind=j=>{if(n!=4&&n!=5)return'';return slots[j].no==1?'':slots[j].no==2?'ind1':'ind2';};
     const place=(c,j)=>{const o=put.indexOf(c);if(o>=0)put[o]=null;put[j]=c;marks=[];msg='';let k=put.indexOf(null,j+1);if(k<0)k=put.indexOf(null);sel=k<0?j:k;render();};
     const render=()=>{ const y=window.scrollY;
-      shell(`${person?`<div class="box"><span class="small">듣는 사람의 말</span><br><b>${esc(person.text)}</b><p class="small">어떤 이름으로 말하면 좋을지 정하고, 맞는 네 장을 차례로 놓아요.</p></div>`:''}<h2>놓기</h2><p class="small">자리를 고르고 문장을 누르면 그 자리에 들어가요. 문장 왼쪽의 손잡이(⠿)를 끌어서 자리에 놓아도 돼요. 이 레벨은 자리가 ${slots.length}개예요.${(n==4||n==5)?' 꼭대기의 1을 2가 받치고, 2를 3이 받쳐요.':''}</p>
+      shell(`${person?`<div class="box"><span class="small">듣는 사람의 말</span><br><b>${esc(person.text)}</b><p class="small">어떤 이름으로 말하면 좋을지 정하고, 맞는 네 장을 차례로 놓아요.</p></div>`:''}<h2>놓기</h2><div class="guide">아래 문장 ${pool.length}개 가운데 ${slots.length}개를 골라 알맞은 자리에 놓아요. ${n<=5?'빨강 1은 주장, 파랑 2는 근거'+(n>=2?', 초록 3은 증명':'')+' 자리예요.':'번호 옆에 적힌 칸의 이름을 보고 놓아요.'} 남는 문장은 어느 자리에도 맞지 않는 함정이에요.${(n==4||n==5)?' 주장을 근거가 받치고, 근거를 바로 아래의 증명이 받쳐요.':''}<br><span class="small">놓는 법: 문장을 누르면 테두리가 켜진 자리에 들어가요. 문장 왼쪽의 손잡이(⠿)를 끌어서 놓아도 돼요. 다 놓았으면 '확인하기'를 눌러요.</span></div>
         <div class="slots">`+slots.map((s,j)=>`<div class="slot ${ind(j)} ${marks[j]||''} ${sel==j?'sel':''}" data-s="${j}">${chip(s.no)}<span class="lab">${lab(s)}</span><span class="st">${put[j]?esc(put[j].text):(hint?`<span class="small">${esc(qOf(s))}에 답하는 문장</span>`:'')}</span>${put[j]?`<button class="x" data-x="${j}" aria-label="빼기">×</button>`:''}</div>`).join('')+`</div>`+
         (msg?`<div class="hint"><div class="say" style="margin:0"><img src="samjang.png" alt=""><div>${msg}</div></div></div>`:'')+
         `<div class="opts"><button class="opt" id="hb">${hint?'힌트 숨기기':'힌트 보기'}</button><button class="opt" id="ab">정답 보기</button><button class="opt" id="rb">모두 빼기</button></div>
@@ -185,7 +212,7 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
       $.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const j=+b.dataset.x;put[j]=null;sel=j;marks=[];msg='';render();});
       document.getElementById('hb').onclick=()=>{hint=!hint;render();};
       document.getElementById('rb').onclick=()=>{put.fill(null);sel=0;marks=[];msg='';render();};
-      document.getElementById('ab').onclick=()=>{put=answer.slice();marks=[];sel=null;msg='정답을 놓았어요. 왜 이 자리인지, 자리마다 물음을 소리 내어 읽어 봐요.<br><span class="small">'+slots.map((s,j)=>`${j+1}. ${lab(s)}: ${esc(qOf(s))}`).join('<br>')+'</span>';render();window.scrollTo(0,0);};};
+      document.getElementById('ab').onclick=()=>{put=answer.slice();marks=[];sel=null;msg='정답을 놓았어요. 왜 이 자리인지, 자리마다 물음을 소리 내어 읽어 봐요.<br><span class="small">'+slots.map((s,j)=>`${slab(j)}: ${esc(qOf(s))}`).join('<br>')+'</span>';render();window.scrollTo(0,0);};};
     let dragged=false;
     function drag(e,el,c){ const x0=e.clientX,y0=e.clientY;let g=null;
       const mv=ev=>{ if(!g){if(Math.abs(ev.clientX-x0)+Math.abs(ev.clientY-y0)<8)return;g=el.cloneNode(true);g.className='pc ghost';g.style.width=el.offsetWidth+'px';document.body.appendChild(g);dragged=true;}
@@ -209,22 +236,26 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
     const check=()=>{ if(put.includes(null)){msg='빈 자리가 남아 있어요.';render();return false;}
       marks=put.map((c,j)=>fits(c,j)?'ok':'bad');
       if(!marks.includes('bad')){S.place[pk]=put.map(c=>c.text);save();return true;}
-      miss++;msg=marks.map((m,j)=>m=='bad'?`<b>${j+1}번째 자리(${lab(slots[j])})</b>를 다시 볼까요? ${why(put[j],j)}`:'').filter(Boolean).join('<br>')+(miss>=2?'<br><span class="small">어려우면 \'힌트 보기\'나 \'정답 보기\'를 눌러요.</span>':'');
+      miss++;msg=marks.map((m,j)=>m=='bad'?`<b>${slab(j)} 자리</b>를 다시 볼까요? ${why(put[j],j)}`:'').filter(Boolean).join('<br>')+(miss>=2?'<br><span class="small">어려우면 \'힌트 보기\'나 \'정답 보기\'를 눌러요.</span>':'');
       render();window.scrollTo(0,0);return false;};
     render();}
   /* 고르는 문제 */
-  function quizHTML(items,opts,id){return items.map((it,j)=>`<div style="margin:10px 0"><div>${inl(it.t)}</div><div class="opts" data-q="${id}-${j}">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="small" id="w${id}-${j}"></div></div>`).join('');}
+  const optLab=o=>/^[123]$/.test(o)?`<span class="n n${o} sm">${o}</span> ${D.codes[o-1].name}`:esc(o);
+  function quizHTML(items,opts,id){return items.map((it,j)=>`<div style="margin:12px 0"><div>${inl(it.t)}</div><div class="opts" data-q="${id}-${j}">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${optLab(o)}</button>`).join('')}</div><div class="small" id="w${id}-${j}"></div></div>`).join('');}
   function bindQuiz(items,opts,id){items.forEach((it,j)=>{const box=$.querySelector(`[data-q="${id}-${j}"]`);let tries=0;box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=it.ans.includes(b.dataset.o);box.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');tries++;
-      document.getElementById('w'+id+'-'+j).textContent=ok?(it.why||'맞아요.'):(tries>=2?'책 풀이: '+it.ans.join(' 또는 ')+(it.why?' · '+it.why:''):'다시 생각해 볼까요? 이 말은 어떤 물음에 답하나요?');});});}
+      document.getElementById('w'+id+'-'+j).textContent=ok?(it.why||'맞아요.'):(tries>=2?'책 풀이: '+it.ans.map(a=>/^[123]$/.test(a)?a+' '+D.codes[a-1].name:a).join(' 또는 ')+(it.why?' · '+it.why:''):'다시 생각해 볼까요? 이 말은 어떤 물음에 답하나요?');});});}
   /* 말하기 */
   function speakStep(){ const mine=(S.place[pk]||[]);const code=n==9?SETS.rabbit.people[(S.place[pk+'p']||0)%3].code:L.code;let hide=false,tm=null;
     const checks=L.self||[];
-    const render=()=>{shell(`<h2>내 말로</h2>${code?'<div class="strip" style="margin-bottom:8px">'+code.split('-').map(chip).join('')+'</div>':''}
-      <div class="box">${mine.length?(hide?'<p class="small">가렸어요. 번호만 보고 말해요.</p>':mine.map(t=>`<p>${esc(t)}</p>`).join('')):'<p class="small">내가 쓴 문장을 떠올려 말해요.</p>'}${mine.length?`<button class="btn ghost" id="hd" style="margin-top:6px">${hide?'다시 보기':'가리고 말하기'}</button>`:''}</div>
-      ${n==2?'<p class="small">3을 말할 때는 그림이나 표를 가리키며 말해요.</p>':''}${n==3?'<p class="small">"첫째", "둘째"를 붙이면 듣는 사람이 따라오기 쉬워요.</p>':''}${n==6?'<p class="small">1 다시 주장을 말하기 전에 잠깐 숨을 쉬어요.</p>':''}${n==8?'<p class="small">"그런데"를 꼭 넣어요.</p>':''}
-      ${n>=9?'<div class="box"><b>30초</b> <span class="small">네 문장쯤이에요. 넘어도 괜찮아요.</span><div class="bar"><i id="tb"></i></div><button class="btn ghost" id="ts" style="margin-top:0">시계 시작</button><p class="small" id="tmsg"></p></div>':''}
-      <p>소리 내어 말했나요? 식구나 친구, 인형에게 말해도 좋아요.</p>
-      ${checks.length?'<div class="box"><b>스스로 살펴보기</b>'+checks.map(c=>`<label class="ck"><input type="checkbox"> <span>${inl(c)}</span></label>`).join('')+'</div>':''}<p class="small">이 시범판에는 녹음이 없어요. 녹음은 보호자의 휴대폰 녹음 앱으로 해요.</p>`,'말했어요');
+    const myAns=setId?[]:L.book.ask.map((q,k)=>A('q'+k)).filter(x=>x.trim());
+    const names=code?code.split('-').map((x,k)=>chip(x)+`<span class="cell">${(n==9?D.codeCells[code][k]:(L.cells?L.cells[k].slice(2):D.codes[x-1].name))}</span>`).join(''):'';
+    const render=()=>{shell(`<h2>내 말로 말하기</h2><div class="guide">이제 소리 내어 말할 차례예요.<br><b>ㄱ.</b> 아래 문장을 소리 내어 한 번 읽어요.<br><b>ㄴ.</b> '가리고 말하기'를 눌러요.<br><b>ㄷ.</b> 색 동그라미만 보며 ${code?code.split('-').length:'네'}문장으로 말해요. 문장이 책과 똑같지 않아도 돼요. 뜻이 통하면 돼요.</div>
+      ${code?'<div class="strip" style="margin-bottom:8px">'+names+'</div>':''}
+      <div class="box">${hide?'<p class="small">가렸어요. 위의 색 동그라미만 보고 말해요.</p>':((mine.length?'<p class="small">내가 놓은 문장</p>'+mine.map(t=>`<p>${esc(t)}</p>`).join(''):'')+(myAns.length?'<p class="small" style="margin-top:10px">내가 삼장법사의 질문에 쓴 답 · 이 말을 넣어 말하면 더 좋아요</p>'+myAns.map(t=>`<p>✎ ${esc(t)}</p>`).join(''):'')+(!mine.length&&!myAns.length?'<p class="small">책에 쓴 내 문장을 떠올려 말해요.</p>':''))}${(mine.length||myAns.length)?`<button class="btn ghost" id="hd" style="margin-top:6px">${hide?'다시 보기':'가리고 말하기'}</button>`:''}</div>
+      ${n==2?'<p class="small">증명을 말할 때는 그림이나 표를 가리키며 말해요.</p>':''}${n==3?'<p class="small">"첫째", "둘째"를 붙이면 듣는 사람이 따라오기 쉬워요.</p>':''}${n==6?'<p class="small">1 다시 주장을 말하기 전에 잠깐 숨을 쉬어요.</p>':''}${n==8?'<p class="small">"그런데"를 꼭 넣어요.</p>':''}
+      ${n>=9?'<div class="box"><b>30초</b> <span class="small">네 문장쯤이에요. 넘어도 괜찮아요.</span><div class="bar"><i id="tb"></i></div><button class="opt" id="ts">▶ 시계 시작</button><p class="small" id="tmsg"></p></div>':''}
+      <p>식구나 친구, 인형에게 말해도 좋아요. 소리 내어 말했으면 아래를 살펴봐요.</p>
+      ${checks.length?'<div class="box"><b>스스로 살펴보기</b> <span class="small">말한 뒤에 해당하는 것에 표시해요.</span>'+checks.map(c=>`<label class="ck"><input type="checkbox"> <span>${numChip(inl(c))}</span></label>`).join('')+'</div>':''}<p class="small">이 시범판에는 녹음이 없어요. 녹음해서 다시 듣고 싶으면 보호자의 휴대폰 녹음 앱을 써요.</p>`,'소리 내어 말했어요',()=>{S.talk=S.talk||{};S.talk[pk]=(S.talk[pk]||0)+1;save();return true;});
       const hd=document.getElementById('hd');if(hd)hd.onclick=()=>{hide=!hide;render();};
       const ts=document.getElementById('ts');if(ts)ts.onclick=()=>{clearInterval(tm);const t0=Date.now(),tb=document.getElementById('tb');tm=setInterval(()=>{const r=Math.max(0,1-(Date.now()-t0)/30000);if(!document.body.contains(tb)){clearInterval(tm);return;}tb.style.width=(r*100)+'%';if(r<=0){clearInterval(tm);document.getElementById('tmsg').textContent='30초가 지났어요. 끝까지 말해요. 다음엔 한 문장을 짧게!';}},200);};};
     render();}
@@ -252,7 +283,7 @@ function cardsView(){menu('cards');$.innerHTML=`<h1>카드</h1><p class="small">
 function boxView(){menu('box');$.innerHTML=`<h1>내 생각 상자</h1>`+(S.box.length?S.box.map((c,k)=>`<div class="box"><span class="pill">${c.kind}</span> <span class="small">${new Date(c.at).toLocaleDateString('ko-KR')}</span>${c.fields.map((f,j)=>c.values[j]&&c.values[j].trim()?`<p style="margin:6px 0 0"><b>${esc(f)}</b><br>${esc(c.values[j])}</p>`:'').join('')}</div>`).join(''):'<p>아직 카드가 없어요. 레벨 10에서 경험카드와 나의 개념 카드를 쓰면 여기에 모여요.</p>')+`<a class="btn ghost" style="text-align:center;text-decoration:none" href="#l10">카드 쓰러 가기</a>`;}
 function aboutView(){menu('about');const a=D.about;$.innerHTML=`<h1>삼지토크란</h1><h2>왜 지금 필요할까요</h2>${md(a.need)}<h2>어디에서 왔을까요</h2>${md(a.origin)}<h2>삼지작법은 무엇일까요</h2>${md(a.what)}<h2>어디에 쓸까요</h2>${md(a.use)}<div class="hint">${esc(D.keyLine)}</div>`;}
 function guardianView(){menu('guardian');const done=Object.keys(S.done).length;
-  $.innerHTML=`<h1>보호자</h1><div class="box"><p>마친 레벨 ${done}개 · 상자의 카드 ${S.box.length}장 · 3이 빈 개념 카드 ${S.box.filter(c=>c.kind=='나의 개념 카드'&&!c.values[3].trim()).length}장</p><p class="small">이 시범판의 기록은 이 기기의 브라우저에만 남고, 브라우저가 지울 수 있어요. 서버 보관, 녹음, AI 꼬리질문은 아직 없어요.</p></div>
+  $.innerHTML=`<h1>보호자</h1><div class="box"><p>마친 레벨 ${done}개 · 소리 내어 말한 횟수 ${Object.values(S.talk||{}).reduce((a,b)=>a+b,0)}번 · 상자의 카드 ${S.box.length}장 · 3이 빈 개념 카드 ${S.box.filter(c=>c.kind=='나의 개념 카드'&&!c.values[3].trim()).length}장</p><p class="small">이 시범판의 기록은 이 기기의 브라우저에만 남고, 브라우저가 지울 수 있어요. 서버 보관, 녹음, AI 꼬리질문은 아직 없어요.</p></div>
   <div class="box"><b>기록 옮겨 두기</b><p class="small">아래 글을 복사해 보호자의 메모에 붙여 두세요.</p><textarea id="ex" readonly></textarea><button class="btn ghost" id="cp">복사하기</button><p class="small" id="cpm"></p></div>
   <div class="box"><b>기록 지우기</b><label class="ck"><input type="checkbox" id="dl1"> <span>이 기기의 기록을 모두 지워요.</span></label><button class="btn ghost" id="dl">지우기</button></div>
   <p class="small">아이의 이름, 학교, 주소, 전화번호, 얼굴 사진은 넣지 않아요. 보호자는 답을 주는 사람이 아니라 묻는 사람이에요.</p>`;
