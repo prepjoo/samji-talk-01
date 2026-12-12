@@ -57,6 +57,7 @@ label.ck{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
 .opt{text-align:left}.slot.bad{border-style:dotted;border-width:2.5px}
 .stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.stamps span{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--sub);font-weight:700}.stamps .on{background:var(--acc);border-style:solid;border-color:var(--acc);color:#3a2a08}
 ul{padding-left:18px}
+ul.klist{list-style:none;padding-left:0}ul.klist li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -86,7 +87,7 @@ function md(t){ if(!t)return''; const L=t.split('\n');let o='',i=0;
       const p=b[0].match(/^\[피라미드 그림\]/);if(p){o+=`<figure>${F[b[0].includes('하나씩')?'tree1':'tree2']}</figure>`;continue;}
       if(b[0].startsWith('[QR 자리]'))continue;
       o+='<blockquote>'+b.map(inl).join('<br>')+'</blockquote>';continue;}
-    if(/^(- |\d+\. )/.test(l)){const ol=/^\d+\. /.test(l);o+=ol?'<ol>':'<ul>';while(i<L.length&&/^(- |\d+\. )/.test(L[i])){o+='<li>'+inl(L[i].replace(/^(- \[ \] |- |\d+\. )/,''))+'</li>';i++;}o+=ol?'</ol>':'</ul>';continue;}
+    if(/^(- |\d+\. )/.test(l)){const ol=/^\d+\. /.test(l);const kl=/^- \*\*[ㄱ-ㅎ]\.\*\*/.test(l);o+=ol?'<ol>':(kl?'<ul class="klist">':'<ul>');while(i<L.length&&/^(- |\d+\. )/.test(L[i])){o+='<li>'+inl(L[i].replace(/^(- \[ \] |- |\d+\. )/,''))+'</li>';i++;}o+=ol?'</ol>':'</ul>';continue;}
     if(l.startsWith('### ')){o+='<h4>'+inl(l.slice(4))+'</h4>';i++;continue;}
     let who=null;for(const k in FACE){if(l.includes(k)&&l.includes('"')){who=k;break;}}
     o+=who&&l.includes('"')?`<div class="say"><img src="${FACE[who]}.png" alt="${who}"><div>${inl(l)}</div></div>`:'<p>'+inl(l)+'</p>';i++;}
@@ -153,22 +154,22 @@ function runLevel(key,from,setId){ const L=lvl(key),n=L.l,isF=n==='F';menu(null)
       document.getElementById('a1').onclick=()=>{skipTo=b?'speak':(steps.includes('place')?'place':'speak');go(0);};document.getElementById('a2').onclick=()=>go(1);}
     else if(st=='recap'){const ex=(D.exercises[n-1]||[]).find(e=>e.kind=='choose');if(!ex){go(1);return;}const it=ex.items[(n*7)%ex.items.length];
       shell(`<h2>되짚기</h2>${ex.ask?`<p class="exask">${numChip(inl(ex.ask))}</p>`:''}`+quizHTML([it],ex.opts,'rc'));bindQuiz([it],ex.opts,'rc');}
-    else if(st=='read'){const au=(window.AUDIO||{})[n];
-      shell(`<h2>장면</h2>${md(L.book.scene)}<h2>읽기 <button class="opt" id="tts" style="margin-left:6px;font-size:14px">▶ 듣기</button></h2>${au?'':'<p class="small">이 레벨은 녹음이 아직 없어서 기기의 목소리로 들려줘요.</p>'}${md(L.book.read)}`);
+    else if(st=='read'){const au=(window.AUDIO||{})[String(n)];
+      shell(`<h2>장면</h2>${md(L.book.scene)}<h2>읽기 <button class="opt" id="tts" style="margin-left:6px;font-size:14px">▶ 듣기</button></h2>${au?'<p class="small">\'듣기\'를 누르면 장면과 읽기를 지은이의 목소리로 들려줘요.</p>':'<p class="small">이 레벨은 녹음이 아직 없어서 기기의 목소리로 들려줘요.</p>'}${md(L.book.read)}`);
       let pl=null,sp=false;const tb=document.getElementById('tts');
       tb.onclick=()=>{try{if(!au){if(sp){speechSynthesis.cancel();sp=false;tb.textContent='▶ 듣기';}else{speak(L.book.read);sp=true;tb.textContent='■ 멈춤';}return;}
         if(!pl){pl=new Audio(au);pl.onended=()=>tb.textContent='▶ 듣기';}if(pl.paused){pl.play().catch(()=>{});tb.textContent='■ 멈춤';}else{pl.pause();tb.textContent='▶ 이어서 듣기';}}catch(e){}};
       window.addEventListener('hashchange',()=>{try{pl&&pl.pause();speechSynthesis.cancel();}catch(e){}},{once:true});}
     else if(st=='tread'){shell(`<h2>삼각형 이야기</h2>${md(set.reading.join('\n\n'))}<blockquote><b>${esc(set.question)}</b></blockquote><p class="small">책에 없는 새 이야기예요.</p>`);}
     else if(st=='ask'){let warned=false;
-      shell(`<div class="say"><img src="samjang.png" alt=""><div><b>삼장법사의 질문</b></div></div>`+L.book.ask.map((q,k)=>`<div class="box"><p><b>질문 ${k+1}.</b> ${inl(q)}</p><textarea data-k="q${k}" placeholder="여기에 한 줄로 적어요">${esc(A('q'+k))}</textarea></div>`).join('')+`<div class="hint" id="askw" style="display:none">아직 적은 답이 없어요. 한 줄만 적어도 '말하기'에서 내 답으로 말할 수 있어요.<br>글로 적기 힘들면 소리 내어 답한 뒤, 아래 단추를 한 번 더 눌러요.</div>`,'다 적었어요',()=>{
+      shell(`<div class="say"><img src="samjang.png" alt=""><div><b>삼장법사의 질문</b></div></div>`+L.book.ask.map((q,k)=>`<div class="box"><p><b>질문 ${'가나다라마바'[k]}.</b> ${inl(q)}</p><textarea data-k="q${k}" placeholder="여기에 한 줄로 적어요">${esc(A('q'+k))}</textarea></div>`).join('')+`<div class="hint" id="askw" style="display:none">아직 적은 답이 없어요. 한 줄만 적어도 '말하기'에서 내 답으로 말할 수 있어요.<br>글로 적기 힘들면 소리 내어 답한 뒤, 아래 단추를 한 번 더 눌러요.</div>`,'다 적었어요',()=>{
         const any=L.book.ask.some((q,k)=>A('q'+k).trim());if(any||warned)return true;warned=true;document.getElementById('askw').style.display='block';document.getElementById('nx').textContent='소리 내어 답했어요';return false;});
       $.querySelectorAll('textarea').forEach(t=>t.oninput=()=>setA(t.dataset.k,t.value));}
     else if(st=='half'){const rest=steps.slice(i+1).filter(x=>x!='close').map(x=>STEPN[x]);
       shell(`<div class="stamp">🌿</div><h1>여기까지가 절반이에요</h1><div class="box"><p><b>지금까지 한 일</b><br>이야기를 읽고, 삼장법사의 질문에 답했어요.</p><p><b>남은 일</b><br>${rest.join(' → ')}</p></div><p>바로 이어서 해도 되고, 오늘은 여기서 쉬어도 돼요. 쉬었다가 다시 오면 홈의 <b>'이어서 하기'</b>가 바로 이 다음부터 열어 줘요.</p><button class="btn ghost" id="rest">오늘은 여기까지 할래요</button>`,'이어서 할래요');
       document.getElementById('rest').onclick=()=>{S.step[pk]=i+1;save();location.hash='path';};}
     else if(st=='place')placeStep();
-    else if(st=='ex'){const E=D.exercises[n];let o='';E.forEach((e,k)=>{const tm=e.title.match(/^(해 보기 \d+)\.\s*(.*)$/);o+=`<div class="box"><h4 class="ext"><span class="exn">${tm?tm[1]:'해 보기'}</span> ${numChip(esc(tm?tm[2]:e.title))}</h4>${e.ask?`<p class="exask">${numChip(inl(e.ask))}</p>`:''}`;
+    else if(st=='ex'){const E=D.exercises[n];let o='';E.forEach((e,k)=>{const tm=e.title.match(/^(해 보기 \S+)\.\s*(.*)$/);o+=`<div class="box"><h4 class="ext"><span class="exn">${tm?tm[1]:'해 보기'}</span> ${numChip(esc(tm?tm[2]:e.title))}</h4>${e.ask?`<p class="exask">${numChip(inl(e.ask))}</p>`:''}`;
         if(e.kind=='choose')o+=quizHTML(e.items,e.opts,'e'+k);else o+=(F[e.fig]?`<figure>${F[e.fig]}</figure>`:'')+e.rows.map((r,j)=>`<p>${r} <input type="text" inputmode="numeric" style="width:70px" data-c="${k}-${j}"> <span id="cm${k}-${j}"></span></p>`).join('');o+='</div>';});
       shell(o);E.forEach((e,k)=>{if(e.kind=='choose')bindQuiz(e.items,e.opts,'e'+k);else $.querySelectorAll(`[data-c^="${k}-"]`).forEach(inp=>inp.oninput=()=>{const j=+inp.dataset.c.split('-')[1];document.getElementById('cm'+inp.dataset.c).textContent=inp.value==''?'':(+inp.value==e.ans[j]?'✓ 맞아요':'다시 세어 볼까요?');});});}
     else if(st=='cards10')formStep();
