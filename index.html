@@ -105,7 +105,7 @@ function menu(on){ if(on===null)on='path'; MENU.style.display='flex';
 function nextLevel(){for(let n=1;n<=12;n++)if(!S.done[n])return n;return 'F';}
 function home(){ menu('path');
   if(!S.intro){ let k=0;const scr=[
-    ()=>`<div class="say"><img src="palgye.png" alt=""><div>"삼각형은 정말 대단해요!"</div></div><div class="say"><img src="ogong.png" alt=""><div>"그래서요? 뭐가 대단한데요?"</div></div><div class="say"><img src="palgye.png" alt=""><div>"음… 그냥 대단해."</div></div><p>열심히 말했는데 "그래서?", "왜?", "진짜야?" 하는 말을 들은 적이 있지요? 말에서 한두 가지가 빠져 있었기 때문이에요.</p>`,
+    ()=>`<div class="say"><img src="ogong.png" alt=""><div>"삼각형은 정말 대단해요!"</div></div><div class="say"><img src="palgye.png" alt=""><div>"그래서요? 뭐가 대단한데요?"</div></div><div class="say"><img src="ogong.png" alt=""><div>"음… 그냥 대단해."</div></div><p>열심히 말했는데 "그래서?", "왜?", "진짜야?" 하는 말을 들은 적이 있지요? 말에서 한두 가지가 빠져 있었기 때문이에요.</p>`,
     ()=>`<h1>말은 세 마디예요</h1><div class="box">${D.codes.map(c=>`<p>${chip(c.no)} <b>${c.name}</b> <span class="small">${esc(c.q)} · ${c.where}</span></p>`).join('')}</div><p class="small">말을 세 마디로 세우는 이 방법을 삼지작법이라고 불러요. 말하는 차례대로 번호를 늘어놓은 것이 토크코드예요.</p>`];
     const draw=()=>{menu(null);$.innerHTML=`<p class="pill">${D.meta.tagline}</p><h1>${D.meta.bookTitle}</h1>`+scr[k]()+`<button class="btn" id="nx">${k<1?'다음':'레벨 1 시작하기'}</button><p class="small">앱은 보호자와 함께 시작해요.</p>`;
       document.getElementById('nx').onclick=()=>{if(++k<scr.length)draw();else{S.intro=true;save();location.hash='l1';}};};draw();return;}
